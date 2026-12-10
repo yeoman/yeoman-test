@@ -257,6 +257,21 @@ describe('run-result-assertions', () => {
             ),
           );
         });
+
+        it('fails with an assertion error if nested object is null', () => {
+          assert.throws(
+            () =>
+              yoAssert.assertObjectContent(
+                {
+                  a: null,
+                },
+                {
+                  a: { b: 'foo' },
+                },
+              ),
+            assert.AssertionError,
+          );
+        });
       });
 
       describe('.assertNoObjectContent()', () => {
@@ -329,6 +344,19 @@ describe('run-result-assertions', () => {
             yoAssert.assertNoObjectContent(
               {
                 a: {},
+              },
+              {
+                a: { b: 'foo' },
+              },
+            ),
+          );
+        });
+
+        it('pass if nested object is null', () => {
+          assert.doesNotThrow(() =>
+            yoAssert.assertNoObjectContent(
+              {
+                a: null,
               },
               {
                 a: { b: 'foo' },
