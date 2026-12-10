@@ -5,11 +5,11 @@ import process from 'node:process';
 import { mock } from 'node:test';
 import { create as createMemFs } from 'mem-fs';
 import { type MemFsEditorFile, create as createMemFsEditor } from 'mem-fs-editor';
-import { afterEach, beforeAll, beforeEach, describe, it } from 'vitest';
-import RunContext from '../src/run-context.js';
-import RunResult from '../src/run-result.js';
-import helpers from '../src/import.js';
-import testContext, { result } from '../src/test-context.js';
+import { afterEach, beforeAll, beforeEach, describe, it } from 'expect-node';
+import RunContext from '../src/run-context.ts';
+import RunResult from '../src/run-result.ts';
+import helpers from '../src/import.ts';
+import testContext, { result } from '../src/test-context.ts';
 
 describe('run-result', () => {
   describe('constructor', () => {

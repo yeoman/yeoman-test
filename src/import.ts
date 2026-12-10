@@ -1,4 +1,4 @@
-import { setDefaultDummyParentClass } from './helpers.js';
+import { setDefaultDummyParentClass } from './helpers.ts';
 
 let GeneratorImplementation;
 try {
@@ -9,5 +9,5 @@ try {
   // ignore
 }
 
-export * from './index.js';
-export { default } from './index.js';
+export * from './index.ts';
+export { default } from './index.ts';

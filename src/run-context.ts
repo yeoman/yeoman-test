@@ -18,16 +18,16 @@ import type {
 } from '@yeoman/types';
 import { type MemFsEditor, type MemFsEditorFile, create as createMemFsEditor } from 'mem-fs-editor';
 import type { DefaultEnvironmentApi, DefaultGeneratorApi } from '../types/type-helpers.js';
-import RunResult, { type RunResultOptions } from './run-result.js';
-import defaultHelpers, { type CreateEnv as CreateEnvironment, type Dependency, type YeomanTest } from './helpers.js';
+import RunResult, { type RunResultOptions } from './run-result.ts';
+import defaultHelpers, { type CreateEnv as CreateEnvironment, type Dependency, type YeomanTest } from './helpers.ts';
 import {
   type AskedQuestions,
   type DummyPromptCallback,
   type DummyPromptOptions,
   type MockTracker,
   type TestAdapterOptions,
-} from './adapter.js';
-import testContext from './test-context.js';
+} from './adapter.ts';
+import testContext from './test-context.ts';
 
 const tempDirectory = realpathSync(tmpdir());
 

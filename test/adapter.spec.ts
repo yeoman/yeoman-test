@@ -1,6 +1,6 @@
 import assert from 'node:assert';
-import { describe, expect, it } from 'vitest';
-import { TestAdapter } from '../src/adapter.js';
+import { describe, expect, it } from 'expect-node';
+import { TestAdapter } from '../src/adapter.ts';
 
 describe('TestAdapter', () => {
   describe('#prompt()', () => {

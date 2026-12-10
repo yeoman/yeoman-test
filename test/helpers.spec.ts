@@ -8,12 +8,12 @@ import { tmpdir } from 'node:os';
 import { mock } from 'node:test';
 import { promisify as promisify_ } from 'node:util';
 import Generator from 'yeoman-generator';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'expect-node';
 import type Environment from 'yeoman-environment';
 import { createEnv as createEnvironment } from '../src/default-environment.js';
-import { TestAdapter } from '../src/adapter.js';
-import RunContext from '../src/run-context.js';
-import helpers, { YeomanTest, context, createHelpers } from '../src/import.js';
+import { TestAdapter } from '../src/adapter.ts';
+import RunContext from '../src/run-context.ts';
+import helpers, { YeomanTest, context, createHelpers } from '../src/import.ts';
 import type { DefaultGeneratorApi } from '../types/type-helpers.js';
 
 const [major, minor] = process.versions.node.split('.').map(Number);
