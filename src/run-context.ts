@@ -131,8 +131,7 @@ export class RunContextBase<
   private enterTargetDirectory = false;
   private eventListenersSet = false;
   private envCB:
-    | ((this: this, environment: DefaultEnvironmentApi) => DefaultEnvironmentApi | void | Promise<DefaultEnvironmentApi | void>)
-    | undefined;
+    ((this: this, environment: DefaultEnvironmentApi) => DefaultEnvironmentApi | void | Promise<DefaultEnvironmentApi | void>) | undefined;
 
   private built = false;
   private ran = false;
