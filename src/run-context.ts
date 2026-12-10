@@ -101,6 +101,7 @@ export class RunContextBase<
   private readonly temporaryDir = path.join(tempDirectory, crypto.randomBytes(20).toString('hex'));
 
   private oldCwd?: string;
+  private enterTargetDirectory = false;
   private eventListenersSet = false;
   private envCB:
     | ((this: this, environment: DefaultEnvironmentApi) => DefaultEnvironmentApi | void | Promise<DefaultEnvironmentApi | void>)
@@ -139,7 +140,11 @@ export class RunContextBase<
 
     this.oldCwd = this.settings.oldCwd;
     if (this.settings.cwd) {
-      this.cd(this.settings.cwd);
+      // Entered on prepare: creating a context doesn't change the cwd, which the previous context restores
+      // when this one starts.
+      this.targetDirectory = path.resolve(this.settings.cwd);
+      this.settings.tmpdir = false;
+      this.enterTargetDirectory = true;
     }
 
     this.helpers = helpers;
@@ -220,13 +225,7 @@ export class RunContextBase<
   cd(dirPath: string): this {
     dirPath = path.resolve(dirPath);
     this.setDir(dirPath, false);
-    try {
-      process.chdir(dirPath);
-    } catch (error: any) {
-      this.completed = true;
-      throw new Error(`${error.message} ${dirPath}`);
-    }
-
+    this.changeDirectory(dirPath);
     return this;
   }
 
@@ -651,6 +650,11 @@ export class RunContextBase<
 
     this.built = true;
 
+    if (this.enterTargetDirectory) {
+      this.oldCwd ??= process.cwd();
+      this.changeDirectory(this.targetDirectory!);
+    }
+
     if (!this.targetDirectory && this.settings.tmpdir !== false) {
       this.inTmpDir();
     } else if (!this.targetDirectory) {
@@ -824,6 +828,15 @@ export class RunContextBase<
 
     this.targetDirectory = dirPath;
     return this;
+  }
+
+  private changeDirectory(dirPath: string) {
+    try {
+      process.chdir(dirPath);
+    } catch (error: any) {
+      this.completed = true;
+      throw new Error(`${error.message} ${dirPath}`);
+    }
   }
 }
 

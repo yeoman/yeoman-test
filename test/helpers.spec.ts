@@ -3,7 +3,8 @@ import path, { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import process from 'node:process';
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { mock } from 'node:test';
 import { promisify as promisify_ } from 'node:util';
 import Generator from 'yeoman-generator';
@@ -12,7 +13,7 @@ import type Environment from 'yeoman-environment';
 import { createEnv as createEnvironment } from '../src/default-environment.js';
 import { TestAdapter } from '../src/adapter.js';
 import RunContext from '../src/run-context.js';
-import helpers, { YeomanTest, createHelpers } from '../src/import.js';
+import helpers, { YeomanTest, context, createHelpers } from '../src/import.js';
 import type { DefaultGeneratorApi } from '../types/type-helpers.js';
 
 const [major, minor] = process.versions.node.split('.').map(Number);
@@ -309,6 +310,28 @@ describe('yeoman-test', () => {
       const environmentOptions = { foo: 2 } as any;
       const runContext = helpers.run(helpers.createDummyGenerator(), undefined, environmentOptions);
       assert.equal(runContext.envOptions, environmentOptions);
+    });
+
+    it('runs in the cwd setting after a previous run', async () => {
+      await helpers.run(helpers.createDummyGenerator());
+      const cwd = mkdtempSync(join(realpathSync(tmpdir()), 'yeoman-test-cwd-'));
+      let generatorCwd: string | undefined;
+      let destinationRoot: string | undefined;
+      try {
+        await helpers.run(
+          class extends Generator {
+            writing() {
+              generatorCwd = process.cwd();
+              destinationRoot = this.destinationRoot();
+            }
+          },
+          { cwd, tmpdir: false },
+        );
+        expect({ generatorCwd, destinationRoot }).toEqual({ generatorCwd: cwd, destinationRoot: cwd });
+      } finally {
+        context.startNewContext();
+        rmSync(cwd, { recursive: true });
+      }
     });
 
     it(
