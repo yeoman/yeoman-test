@@ -390,8 +390,8 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
     for (const [key, value] of Object.entries(content)) {
       const actual = object[key];
       if (isObject(value)) {
-        if (actual === undefined) {
-          assert.fail(`Key ${key} is undefined`);
+        if (actual === undefined || actual === null) {
+          assert.fail(`Key ${key} is ${actual}`);
         }
         this.assertObjectContent(actual as Record<string, unknown>, value);
         continue;
@@ -411,7 +411,7 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
     for (const [key, value] of Object.entries(content)) {
       const actual = object[key];
       if (isObject(value)) {
-        if (actual !== undefined) {
+        if (actual !== undefined && actual !== null) {
           this.assertNoObjectContent(actual as Record<string, unknown>, value);
         }
         continue;
