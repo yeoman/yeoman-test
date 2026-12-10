@@ -81,7 +81,7 @@ export class RunContextBase<
   mockedGeneratorFactory: MockedGeneratorFactory;
   readonly askedQuestions: AskedQuestions = [];
 
-  protected environmentPromise?: PromiseRunResult<GeneratorType>;
+  protected environmentPromise?: PromiseRunResult<GeneratorType, ResultType>;
 
   private args: string[] = [];
   private options: Partial<Omit<GetGeneratorOptions<GeneratorType>, 'env' | 'namespace' | 'resolved'>> = {};
@@ -757,7 +757,9 @@ export class RunContextBase<
    * @return Promise resolved on end or rejected on error
    */
   protected async toPromise(): PromiseRunResult<GeneratorType, ResultType> {
-    return (this.environmentPromise ?? this.run()) as PromiseRunResult<GeneratorType, ResultType>;
+    // Run once, awaiting the context again gives the same result.
+    this.environmentPromise ??= this.run();
+    return this.environmentPromise;
   }
 
   protected _createRunResultOptions(): RunResultOptions<GeneratorType> {

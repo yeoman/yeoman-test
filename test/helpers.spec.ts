@@ -395,6 +395,21 @@ describe('yeoman-test', () => {
       }),
     );
 
+    it('runs the generator once when the context is awaited twice', async () => {
+      const exec = mock.fn();
+      const runContext = helpers.run(
+        class extends Generator {
+          exec() {
+            exec();
+          }
+        },
+      );
+      const runResult = await runContext;
+
+      expect(await runContext).toBe(runResult);
+      expect(exec.mock.callCount()).toBe(1);
+    });
+
     describe('with files', () => {
       it('write files to mem-fs', async () => {
         const runResult = await helpers.run(helpers.createDummyGenerator()).withFiles({ 'foo.txt': 'foo', 'foo.json': { foo: 'bar' } });
