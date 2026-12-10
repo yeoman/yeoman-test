@@ -302,7 +302,12 @@ export class YeomanTest {
       } as any;
     }
 
-    return environmentContructor({ adapter: this.createTestAdapter(), ...environmentOptions }) as Promise<DefaultEnvironmentApi>;
+    if (!('adapter' in environmentOptions)) {
+      // A run context passes its own adapter, create the default one only when needed.
+      environmentOptions = { adapter: this.createTestAdapter(), ...environmentOptions };
+    }
+
+    return environmentContructor(environmentOptions) as Promise<DefaultEnvironmentApi>;
   }
 
   /**
