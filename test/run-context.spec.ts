@@ -138,6 +138,17 @@ describe('RunContext', () => {
       expect(((await context.env.get('simple:app')) as any).resolved).toMatch(/^path/);
     });
 
+    it('creates one adapter, the one of the environment', async () => {
+      const createTestAdapter = mock.method(helpers, 'createTestAdapter');
+      try {
+        await context.build();
+        expect(createTestAdapter.mock.callCount()).toBe(1);
+        expect(context.env.adapter).toBe(createTestAdapter.mock.calls[0].result);
+      } finally {
+        createTestAdapter.mock.restore();
+      }
+    });
+
     it(
       'run the generator asynchronously',
       promisify(done => {
