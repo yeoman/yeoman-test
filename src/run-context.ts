@@ -196,7 +196,14 @@ export class RunContextBase<
    */
   inDir(dirPath: string, callback?: (folderPath: string) => void): this {
     this.setDir(dirPath, true);
-    this.helpers.testDirectory(dirPath, () => callback?.call(this, path.resolve(dirPath)));
+    this.helpers.testDirectory(dirPath, error => {
+      if (error) {
+        this.completed = true;
+        throw error;
+      }
+
+      return callback?.call(this, path.resolve(dirPath));
+    });
     return this;
   }
 

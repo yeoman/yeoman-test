@@ -370,19 +370,32 @@ describe('RunContext', () => {
       assert.equal(context.inDir(temporaryDirectory), context);
     });
 
-    it(
-      'accepts optional `cb` to be invoked with resolved `dir`',
-      promisify(done => {
-        const context = new RunContext(Dummy);
-        const callback = mock.fn(() => {
-          assert.strictEqual(callback.mock.callCount(), 1);
-          assert.equal(callback.mock.calls[0].this, context);
-          assert.equal((callback as any).mock.calls[0].arguments[0], path.resolve(temporaryDirectory));
-        });
+    it('accepts optional `cb` to be invoked with resolved `dir`', async () => {
+      const context = new RunContext(Dummy);
+      const callback = mock.fn();
 
-        context.inDir(temporaryDirectory, callback).on('end', done);
-      }),
-    );
+      await context.inDir(temporaryDirectory, callback).run();
+      assert.strictEqual(callback.mock.callCount(), 1);
+      assert.equal(callback.mock.calls[0].this, context);
+      assert.equal((callback as any).mock.calls[0].arguments[0], path.resolve(temporaryDirectory));
+    });
+
+    it('calls `cb` once and throws its error', () => {
+      const error = new Error('callback error');
+      const callback = mock.fn(() => {
+        throw error;
+      });
+
+      assert.throws(() => context.inDir(temporaryDirectory, callback), error);
+      assert.strictEqual(callback.mock.callCount(), 1);
+    });
+
+    it('throws the error of the directory', () => {
+      const callback = mock.fn();
+
+      assert.throws(() => context.inDir(path.join(__dirname, 'fixtures/assert/testFile/folder'), callback));
+      assert.strictEqual(callback.mock.callCount(), 0);
+    });
 
     it('throws error at additional calls with dirPath', () => {
       assert.ok(context.inDir(temporaryDirectory));
