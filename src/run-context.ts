@@ -513,9 +513,15 @@ export class RunContextBase<
   withMockedGenerators(namespaces: string[]): this {
     assert.ok(Array.isArray(namespaces), 'namespaces should be an array');
     const mockedGenerators = Object.fromEntries(namespaces.map(namespace => [namespace, this.mockedGeneratorFactory()]));
-    const dependencies: Dependency[] = Object.entries(mockedGenerators).map(([namespace, mock]) => [mock, { namespace }]);
     Object.assign(this.mockedGenerators, mockedGenerators);
-    return this.withGenerators(dependencies);
+    return this.onEnvironment(environment => {
+      for (const [namespace, mockedGenerator] of Object.entries(mockedGenerators)) {
+        // Keep the paths of the generator it replaces, its package and sibling modules are still looked up there.
+        // A path with an extension also saves the environment from trying to resolve 'unknown', the path of a stub.
+        const { resolved = path.join('unknown', 'index.js'), packagePath } = environment.getGeneratorMeta(namespace) ?? {};
+        environment.register(mockedGenerator, { namespace, resolved, packagePath });
+      }
+    });
   }
 
   /**
