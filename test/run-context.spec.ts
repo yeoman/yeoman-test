@@ -808,6 +808,30 @@ describe('RunContext', () => {
       assert.ok(await context.env.get('foo:bar'));
       assert.ok(context.mockedGenerators['foo:bar']);
     });
+
+    it('keeps the meta of the generator it replaces', async () => {
+      let replaced: any;
+      const packagePath = path.join(__dirname, 'fixtures/generator-simple');
+      await context
+        .withGenerators([[require.resolve('./fixtures/generator-simple/app'), { namespace: 'simple:app', packagePath }]])
+        .onEnvironment(environment => {
+          replaced = environment.getGeneratorMeta('simple:app');
+        })
+        .withMockedGenerators(['simple:app'])
+        .build();
+
+      expect(replaced.packagePath).toBe(packagePath);
+      expect(context.env.getGeneratorMeta('simple:app')).toMatchObject({
+        resolved: replaced.resolved,
+        packagePath: replaced.packagePath,
+      });
+      expect(await context.env.get('simple:app')).toBe(context.mockedGenerators['simple:app']);
+    });
+
+    it('registers a mocked generator of an unknown namespace with an unknown path', async () => {
+      await context.withMockedGenerators(['foo:bar']).build();
+      expect(context.env.getGeneratorMeta('foo:bar')).toMatchObject({ resolved: path.join('unknown', 'index.js'), packagePath: undefined });
+    });
   });
 
   describe('#withGenerators()', () => {
