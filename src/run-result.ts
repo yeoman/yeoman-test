@@ -5,6 +5,7 @@ import process from 'node:process';
 import type { mock } from 'node:test';
 import type { Store } from 'mem-fs';
 import { type MemFsEditor, type MemFsEditorFile, create as createMemFsEditor } from 'mem-fs-editor';
+import { Minimatch } from 'minimatch';
 import type { BaseEnvironmentOptions, BaseGenerator, GetGeneratorConstructor } from '@yeoman/types';
 import type { DefaultEnvironmentApi } from '../types/type-helpers.js';
 import type { RunContextSettings } from './run-context.js';
@@ -137,9 +138,15 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
 
   /**
    * Return an object with fs changes.
-   * @param {Function} filter - parameter forwarded to mem-fs-editor#dump
+   * @param {Function} filter - parameter forwarded to mem-fs-editor#dump, a relative glob is matched against the path relative to cwd
    */
   getSnapshot(filter?: Parameters<MemFsEditor['dump']>[1]): Record<string, MemFsEditorDumpFile> {
+    if (typeof filter === 'string' && !path.isAbsolute(filter)) {
+      // mem-fs-editor matches the absolute path: the folders above cwd, like a dot folder, would change the result.
+      const pattern = new Minimatch(filter);
+      filter = (file, cwd) => Boolean(file.state || file.stateCleared) && pattern.match(path.relative(cwd, file.path));
+    }
+
     return this.fs.dump(this.cwd, filter);
   }
 

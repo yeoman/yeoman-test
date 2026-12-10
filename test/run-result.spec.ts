@@ -141,6 +141,15 @@ describe('run-result', () => {
         },
       });
     });
+    it('matches a glob against the path relative to cwd', () => {
+      const cwd = path.resolve('/virtual/.hidden/app');
+      const runResult = new RunResult({ memFs: createMemFs<MemFsEditorFile>(), cwd } as any);
+      runResult.fs.write(path.join(cwd, 'pom.xml'), 'pom');
+      runResult.fs.write(path.join(cwd, 'src/main/App.java'), 'app');
+
+      assert.deepEqual(Object.keys(runResult.getSnapshot('**/pom.xml')), ['pom.xml']);
+      assert.deepEqual(Object.keys(runResult.getSnapshot('src/**')), ['src/main/App.java']);
+    });
   });
   describe('#getSnapshotState', () => {
     let runResult: RunResult;
