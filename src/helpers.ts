@@ -277,7 +277,7 @@ export class YeomanTest {
    */
 
   async createTestEnv(
-    environmentContructor: CreateEnv = this.createEnv,
+    environmentContructor: CreateEnv = async options => this.createEnv(options),
     options: EnvironmentOptions = { localConfigOnly: true },
   ): Promise<DefaultEnvironmentApi> {
     let environmentOptions = cloneDeep(this.environmentOptions ?? {});
