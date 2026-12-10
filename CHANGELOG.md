@@ -1,5 +1,11 @@
 # Changelog
 
+## [11.8.4](https://github.com/yeoman/yeoman-test/compare/v11.8.3...v11.8.4) (2026-12-10)
+
+### Bug Fixes
+
+- **deps:** downgrade type-fest to 5 to keep Node 20 support ([#367](https://github.com/yeoman/yeoman-test/issues/367)) ([51b4b85](https://github.com/yeoman/yeoman-test/commit/51b4b85f71faaf987bc01b26987647211ea7bcd6))
+
 ## [11.8.3](https://github.com/yeoman/yeoman-test/compare/v11.8.2...v11.8.3) (2026-12-10)
 
 ### Bug Fixes
