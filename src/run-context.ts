@@ -365,13 +365,14 @@ export class RunContextBase<
 
     // Add options as both kebab and camel case. This is to stay backward compatibles with
     // the switch we made to meow for options parsing.
-    const optionsAny = options as any;
+    // On a copy, the object belongs to the caller.
+    const optionsAny: any = { ...options };
     for (const key of Object.keys(options)) {
       optionsAny[camelCase(key)] = optionsAny[key];
       optionsAny[kebabCase(key)] = optionsAny[key];
     }
 
-    this.options = { ...this.options, ...options };
+    this.options = { ...this.options, ...optionsAny };
     return this;
   }
 

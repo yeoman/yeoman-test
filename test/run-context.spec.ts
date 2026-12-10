@@ -629,6 +629,16 @@ describe('RunContext', () => {
         });
       }),
     );
+
+    it('keeps the options object as it is', () => {
+      const options = { 'foo-bar': false };
+      context.withOptions(options as any);
+      assert.deepStrictEqual(options, { 'foo-bar': false });
+
+      assert.doesNotThrow(() => context.withOptions(Object.freeze({ barFoo: true }) as any));
+      // @ts-expect-error - private property
+      assert.deepStrictEqual(context.options, { 'foo-bar': false, fooBar: false, barFoo: true, 'bar-foo': true });
+    });
   });
 
   describe('#withAnswers()', () => {
