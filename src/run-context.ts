@@ -891,7 +891,7 @@ export class RunContextBase<
       process.chdir(dirPath);
     } catch (error: any) {
       this.completed = true;
-      throw new Error(`${error.message} ${dirPath}`);
+      throw new Error(`${error.message} ${dirPath}`, { cause: error });
     }
   }
 }
