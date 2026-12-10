@@ -7,7 +7,6 @@ import { tmpdir } from 'node:os';
 import process from 'node:process';
 import { mock } from 'node:test';
 import { camelCase, kebabCase, merge as lodashMerge, set as lodashSet } from 'lodash-es';
-import { resetFileCommitStates } from 'mem-fs-editor/state';
 import { type Store, create as createMemFs } from 'mem-fs';
 import type {
   BaseEnvironmentOptions,
@@ -723,7 +722,9 @@ export class RunContextBase<
 
     if (!this.keepFsState) {
       this.memFs.each(file => {
-        resetFileCommitStates(file);
+        // What resetFileCommitStates of mem-fs-editor/state does, deprecated in mem-fs-editor 13.
+        delete file.stateCleared;
+        delete file.committed;
       });
     }
 
