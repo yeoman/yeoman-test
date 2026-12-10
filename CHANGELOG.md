@@ -1,5 +1,29 @@
 # Changelog
 
+## [11.8.3](https://github.com/yeoman/yeoman-test/compare/v11.8.2...v11.8.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* call createEnv on the helpers by default ([#351](https://github.com/yeoman/yeoman-test/issues/351)) ([3b64350](https://github.com/yeoman/yeoman-test/commit/3b643501a54adae6005cf9778cbb627685fd41f2))
+* create a context without the generator paths of the result ([#353](https://github.com/yeoman/yeoman-test/issues/353)) ([44203e0](https://github.com/yeoman/yeoman-test/commit/44203e04597e471da7d872538b0d1cd6cd70a462))
+* create the generator of createGenerator with a test adapter ([#355](https://github.com/yeoman/yeoman-test/issues/355)) ([f1fd11b](https://github.com/yeoman/yeoman-test/commit/f1fd11bf4c1ebc2d6344b9a41e9246b81bf46312))
+* enter the cwd setting when the context is prepared ([#341](https://github.com/yeoman/yeoman-test/issues/341)) ([b9c9dec](https://github.com/yeoman/yeoman-test/commit/b9c9dec048b2be3b3881155bf4507b4068ee21bb))
+* fail an object content assertion on a null value ([#356](https://github.com/yeoman/yeoman-test/issues/356)) ([f396c4c](https://github.com/yeoman/yeoman-test/commit/f396c4c4ad07ada24f7ba78ef514a6d2f2a78e62))
+* keep the instances of the helper environment options ([#344](https://github.com/yeoman/yeoman-test/issues/344)) ([ab2f7cb](https://github.com/yeoman/yeoman-test/commit/ab2f7cb4f3ff00215f5a48954cab48ad0bbc0f79))
+* keep the mocks of each context in its own tracker ([#340](https://github.com/yeoman/yeoman-test/issues/340)) ([d65b3b8](https://github.com/yeoman/yeoman-test/commit/d65b3b8babcc95301b8b2e47dd62deae558d26b6))
+* keep the options passed to withOptions unchanged ([#352](https://github.com/yeoman/yeoman-test/issues/352)) ([3f992f8](https://github.com/yeoman/yeoman-test/commit/3f992f879099a8517b6414f2b3593e06ff74bda8))
+* keep the paths of a generator replaced by a mocked one ([#343](https://github.com/yeoman/yeoman-test/issues/343)) ([526fd12](https://github.com/yeoman/yeoman-test/commit/526fd12ab4624a952610bcac64bf012086f5ed89))
+* match a global regex from the start of the file ([#354](https://github.com/yeoman/yeoman-test/issues/354)) ([5805098](https://github.com/yeoman/yeoman-test/commit/58050984ac86bd132646699138715802f69097db))
+* run a context once when it is awaited again ([#345](https://github.com/yeoman/yeoman-test/issues/345)) ([02759e7](https://github.com/yeoman/yeoman-test/commit/02759e727fcbf11541f221f281de0fdc9e8fd3bf))
+* stop retrying the inDir callback on its own error ([#346](https://github.com/yeoman/yeoman-test/issues/346)) ([21cd8c4](https://github.com/yeoman/yeoman-test/commit/21cd8c4c767aa2778b465d2208497cedccd769d9))
+
+
+### Performance Improvements
+
+* build the state snapshot without the contents of the files ([#350](https://github.com/yeoman/yeoman-test/issues/350)) ([abdcc9a](https://github.com/yeoman/yeoman-test/commit/abdcc9a36451898351bbdf2f2160fb4c734864fd))
+* create one test adapter per environment ([#349](https://github.com/yeoman/yeoman-test/issues/349)) ([bf5a31a](https://github.com/yeoman/yeoman-test/commit/bf5a31a245fdda6226ec2214f217a4ebc7b3e6cd))
+
 ## [11.8.2](https://github.com/yeoman/yeoman-test/compare/v11.8.1...v11.8.2) (2026-09-07)
 
 ### Bug Fixes
