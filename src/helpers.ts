@@ -108,10 +108,12 @@ export class YeomanTest {
 
       mkdirSync(dir, { recursive: true });
       process.chdir(dir);
-      return callback?.();
     } catch (error) {
       return callback?.(error);
     }
+
+    // Outside of the try: an error of the callback is not passed back to it.
+    return callback?.();
   }
 
   /**
