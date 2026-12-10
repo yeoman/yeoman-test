@@ -916,6 +916,48 @@ describe('RunContext', () => {
     });
   });
 
+  describe('#mockTracker', () => {
+    it('keeps its mocks out of the global tracker of node:test', async () => {
+      context.withSpawnMock();
+      // @ts-expect-error - testing private property
+      await context.toPromise();
+
+      // Resetting the global tracker, like the mocha-cleanup hook does, restores the mocks it tracks.
+      mock.reset();
+      expect(context.spawnStub('spawnCommandSync')).toMatchObject({ exitCode: 0 });
+    });
+
+    it('uses the tracker passed in the settings', async () => {
+      const created: unknown[] = [];
+      const mockTracker = {
+        fn(...arguments_: any[]) {
+          const mocked = (mock.fn as any)(...arguments_);
+          created.push(mocked);
+          return mocked;
+        },
+      };
+      const context = new RunContext(Dummy, { mockTracker: mockTracker as any });
+      context.withMockedGenerators(['foo:bar']).withSpawnMock();
+      // @ts-expect-error - testing private property
+      await context.toPromise();
+
+      expect(created).toContain(context.mockedGenerators['foo:bar']);
+      expect(created).toContain(context.spawnStub);
+      expect(created).toContain(context.env.adapter.log);
+    });
+
+    it('restores the mocks of its own tracker on cleanup', async () => {
+      const target = { method: () => 'original' };
+      context.mockTracker.method(target, 'method', () => 'mocked');
+      // @ts-expect-error - testing private property
+      await context.toPromise();
+      expect(target.method()).toBe('mocked');
+
+      context.cleanupTemporaryDir();
+      expect(target.method()).toBe('original');
+    });
+  });
+
   describe('#withEnvironment()', () => {
     it(
       'register paths',

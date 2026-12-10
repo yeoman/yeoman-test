@@ -17,7 +17,7 @@ import type {
 } from '@yeoman/types';
 import type { IsAny } from 'type-fest';
 import type { DefaultEnvironmentApi, DefaultGeneratorApi } from '../types/type-helpers.js';
-import { type DummyPromptOptions, TestAdapter, type TestAdapterOptions } from './adapter.js';
+import { type DummyPromptOptions, type MockTracker, TestAdapter, type TestAdapterOptions } from './adapter.js';
 import RunContext, { BasicRunContext, type RunContextSettings } from './run-context.js';
 import testContext from './test-context.js';
 import { createEnv as createEnvironment } from './default-environment.js';
@@ -164,13 +164,15 @@ export class YeomanTest {
 
   /**
    * Create a mocked generator
+   * @param GeneratorClass - the class to extend
+   * @param mockTracker - the tracker of the mocks, defaults to the global `mock` of node:test
    */
-  createMockedGenerator(GeneratorClass = getDummyParentClass()): ReturnType<typeof mock.fn> {
+  createMockedGenerator(GeneratorClass = getDummyParentClass(), mockTracker: MockTracker = mock): ReturnType<typeof mock.fn> {
     class MockedGenerator extends GeneratorClass {}
-    const generator = mock.fn(MockedGenerator);
+    const generator = mockTracker.fn(MockedGenerator);
     for (const methodName of ['run', 'queueTasks', 'runWithOptions', 'queueOwnTasks']) {
       Object.defineProperty(MockedGenerator.prototype, methodName, {
-        value: mock.fn(),
+        value: mockTracker.fn(),
       });
     }
 

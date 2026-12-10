@@ -21,10 +21,30 @@ import { type MemFsEditor, type MemFsEditorFile, create as createMemFsEditor } f
 import type { DefaultEnvironmentApi, DefaultGeneratorApi } from '../types/type-helpers.js';
 import RunResult, { type RunResultOptions } from './run-result.js';
 import defaultHelpers, { type CreateEnv as CreateEnvironment, type Dependency, type YeomanTest } from './helpers.js';
-import { type AskedQuestions, type DummyPromptCallback, type DummyPromptOptions, type TestAdapterOptions } from './adapter.js';
+import {
+  type AskedQuestions,
+  type DummyPromptCallback,
+  type DummyPromptOptions,
+  type MockTracker,
+  type TestAdapterOptions,
+} from './adapter.js';
 import testContext from './test-context.js';
 
 const tempDirectory = realpathSync(tmpdir());
+
+/**
+ * Creates a tracker for the mocks of a context, so they are released with the context instead of being kept by the
+ * global tracker of node:test until `mock.reset()`.
+ * node:test doesn't export the MockTracker class: falls back to the global tracker if the class of `mock` can't be used.
+ */
+const createMockTracker = (): MockTracker => {
+  try {
+    const mockTracker = new (mock.constructor as new () => MockTracker)();
+    return typeof mockTracker.fn === 'function' ? mockTracker : mock;
+  } catch {
+    return mock;
+  }
+};
 
 /**
  * Provides settings for creating a `RunContext`.
@@ -56,6 +76,13 @@ export type RunContextSettings = {
    * @default 'gen:test'
    */
   namespace?: string;
+
+  /**
+   * Tracker of the mocks of the context: the mocked generators, the spawn stub and the spies of the test adapter.
+   * Pass the `t.mock` of a node:test test context to tie them to the test.
+   * Defaults to a tracker of the context, reset when the context is restored.
+   */
+  mockTracker?: MockTracker;
 };
 
 type PromiseRunResult<GeneratorType extends BaseGenerator, ResultType = RunResult<GeneratorType>> = Promise<ResultType>;
@@ -79,6 +106,7 @@ export class RunContextBase<
   memFs: Store<MemFsEditorFile>;
   spawnStub?: any;
   mockedGeneratorFactory: MockedGeneratorFactory;
+  readonly mockTracker: MockTracker;
   readonly askedQuestions: AskedQuestions = [];
 
   protected environmentPromise?: PromiseRunResult<GeneratorType, ResultType>;
@@ -149,7 +177,8 @@ export class RunContextBase<
 
     this.helpers = helpers;
     this.memFs = settings?.memFs ?? createMemFs();
-    this.mockedGeneratorFactory = this.helpers.createMockedGenerator as any;
+    this.mockTracker = this.settings.mockTracker ?? createMockTracker();
+    this.mockedGeneratorFactory = GeneratorClass => this.helpers.createMockedGenerator(GeneratorClass as any, this.mockTracker) as any;
   }
 
   createRunResult(): ResultType {
@@ -255,6 +284,11 @@ export class RunContextBase<
    */
 
   restore() {
+    if (!this.settings.mockTracker && this.mockTracker !== mock) {
+      // Restore what the mocks of the context patched, like `mock.reset()` does for the global tracker.
+      this.mockTracker.reset();
+    }
+
     if (this.oldCwd) {
       process.chdir(this.oldCwd);
     }
@@ -470,7 +504,8 @@ export class RunContextBase<
       };
     }
 
-    const stub: StubType = typeof options === 'function' ? options : ((options?.stub ?? mock.fn(() => {}, implementation)) as any);
+    const stub: StubType =
+      typeof options === 'function' ? options : ((options?.stub ?? this.mockTracker.fn(() => {}, implementation)) as any);
     const callback = typeof options === 'function' ? undefined : options?.callback;
 
     if (callback) {
@@ -723,7 +758,12 @@ export class RunContextBase<
       force: true,
       skipCache: true,
       skipInstall: true,
-      adapter: this.helpers.createTestAdapter({ ...this.adapterOptions, mockedAnswers: this.answers, callback: promptCallback }),
+      adapter: this.helpers.createTestAdapter({
+        mockTracker: this.mockTracker,
+        ...this.adapterOptions,
+        mockedAnswers: this.answers,
+        callback: promptCallback,
+      }),
       ...this.envOptions,
     } as any);
     this.env = this.envCB ? ((await this.envCB(testEnvironment)) ?? testEnvironment) : testEnvironment;
