@@ -150,11 +150,27 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
    * @param {Function} filter - parameter forwarded to mem-fs-editor#dump
    */
   getStateSnapshot(filter?: Parameters<MemFsEditor['dump']>[1]): Record<string, Omit<MemFsEditorDumpFile, 'contents'>> {
-    const snapshot: Record<string, Optionalize<MemFsEditorDumpFile, 'contents'>> = this.getSnapshot(filter);
-    for (const dump of Object.values(snapshot)) {
-      delete dump.contents;
+    if (typeof filter === 'string') {
+      const snapshot: Record<string, Optionalize<MemFsEditorDumpFile, 'contents'>> = this.getSnapshot(filter);
+      for (const dump of Object.values(snapshot)) {
+        delete dump.contents;
+      }
+
+      return snapshot;
     }
 
+    // The entries of mem-fs-editor#dump, without converting the contents of every file to a string.
+    const filterFile = filter ?? ((file: MemFsEditorFile) => Boolean(file.state || file.stateCleared));
+    const snapshot: Record<string, Omit<MemFsEditorDumpFile, 'contents'>> = {};
+    this.memFs.each(file => {
+      if (filterFile(file, this.cwd)) {
+        const { state, stateCleared } = file;
+        snapshot[path.relative(this.cwd, file.path).replaceAll('\\', '/')] = {
+          ...(state ? { state } : {}),
+          ...(stateCleared ? { stateCleared } : {}),
+        };
+      }
+    });
     return snapshot;
   }
 
