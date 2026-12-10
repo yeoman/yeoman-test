@@ -1,5 +1,16 @@
 # Changelog
 
+## [12.0.0](https://github.com/yeoman/yeoman-test/compare/v11.8.4...v12.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* bump node required to v22 ([#369](https://github.com/yeoman/yeoman-test/issues/369))
+
+### Miscellaneous Chores
+
+* bump node required to v22 ([#369](https://github.com/yeoman/yeoman-test/issues/369)) ([5455c5f](https://github.com/yeoman/yeoman-test/commit/5455c5fb009585244166fe16b10ef60061248c3a))
+
 ## [11.8.4](https://github.com/yeoman/yeoman-test/compare/v11.8.3...v11.8.4) (2026-12-10)
 
 ### Bug Fixes
