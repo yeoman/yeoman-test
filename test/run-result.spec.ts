@@ -165,6 +165,39 @@ describe('run-result', () => {
         },
       });
     });
+    it('does not read the contents of the files', () => {
+      const file = runResult.memFs.get(path.resolve('test.txt'));
+      const { contents } = file;
+      let reads = 0;
+      Object.defineProperty(file, 'contents', {
+        get() {
+          reads++;
+          return contents;
+        },
+      });
+
+      assert.deepEqual(Object.keys(runResult.getStateSnapshot()), ['test.txt', 'test2.txt']);
+      assert.equal(reads, 0);
+    });
+    it('forwards a filter function', () => {
+      runResult.memFs.add({ path: path.resolve('test3.txt'), contents: Buffer.from('test3 content') });
+      assert.deepEqual(
+        runResult.getStateSnapshot(file => !file.path.endsWith('test.txt')),
+        {
+          'test2.txt': {
+            state: 'modified',
+          },
+          'test3.txt': {},
+        },
+      );
+    });
+    it('forwards a glob', () => {
+      assert.deepEqual(runResult.getStateSnapshot('**/test2.txt'), {
+        'test2.txt': {
+          state: 'modified',
+        },
+      });
+    });
   });
   describe('#cleanup', () => {
     let cwd: string;
