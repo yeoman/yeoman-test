@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import type { mock } from 'node:test';
@@ -10,6 +10,7 @@ import type { DefaultEnvironmentApi } from '../types/type-helpers.js';
 import type { RunContextSettings } from './run-context.ts';
 import type { YeomanTest } from './helpers.ts';
 import type { AskedQuestions } from './adapter.ts';
+import { removeDirectory } from './remove-directory.ts';
 import type { ValueOf } from 'type-fest';
 
 type MemFsEditorDumpFile = ValueOf<ReturnType<MemFsEditor['dump']>>;
@@ -219,8 +220,22 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
    */
   cleanup(): this {
     process.chdir(this.oldCwd);
-    rmSync(this.cwd, { recursive: true });
+    removeDirectory(this.cwd);
     return this;
+  }
+
+  /**
+   * Reverts to old cwd, and deletes the test directory when it is a temporary one: a result held with `using` is cleaned
+   * up at the end of its block.
+   * @example
+   * using result = await helpers.run(Generator);
+   */
+  [Symbol.dispose](): void {
+    if (this.options.settings?.tmpdir === false) {
+      this.restore();
+    } else {
+      this.cleanup();
+    }
   }
 
   _fileName(filename: string) {

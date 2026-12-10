@@ -219,6 +219,40 @@ describe('run-result', () => {
       runResult.cleanup();
       assert.ok(!fs.existsSync(runResult.cwd));
     });
+    it('does nothing for a cwd already removed', () => {
+      runResult.cleanup();
+      runResult.cleanup();
+      assert.ok(!fs.existsSync(runResult.cwd));
+    });
+  });
+  describe('#[Symbol.dispose]', () => {
+    const oldCwd = process.cwd();
+    beforeEach(() => {
+      process.chdir(oldCwd);
+    });
+    afterEach(() => {
+      process.chdir(oldCwd);
+    });
+    it('restores the cwd and removes a temporary test directory', async () => {
+      const runResult = await helpers.run(helpers.createDummyGenerator());
+      assert.equal(process.cwd(), runResult.cwd);
+      runResult[Symbol.dispose]();
+      assert.equal(process.cwd(), oldCwd);
+      assert.ok(!fs.existsSync(runResult.cwd));
+    });
+    it('restores the cwd and keeps a test directory which is not temporary', async () => {
+      const cwd = path.join(oldCwd, 'fixtures', 'dispose');
+      fs.mkdirSync(cwd, { recursive: true });
+      try {
+        const runResult = await helpers.run(helpers.createDummyGenerator(), { cwd });
+        runResult[Symbol.dispose]();
+        assert.equal(process.cwd(), oldCwd);
+        assert.ok(fs.existsSync(cwd));
+      } finally {
+        process.chdir(oldCwd);
+        fs.rmSync(cwd, { recursive: true, force: true });
+      }
+    });
   });
   describe('#create', () => {
     const newSettings = { newOnly: 'foo', overrided: 'newOverrided' } as any;

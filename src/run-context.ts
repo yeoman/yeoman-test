@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { existsSync, realpathSync, rmSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import path, { isAbsolute, join as pathJoin, resolve } from 'node:path';
 import assert from 'node:assert';
 import { EventEmitter } from 'node:events';
@@ -27,6 +27,7 @@ import {
   type MockTracker,
   type TestAdapterOptions,
 } from './adapter.ts';
+import { removeDirectory } from './remove-directory.ts';
 import testContext from './test-context.ts';
 
 const tempDirectory = realpathSync(tmpdir());
@@ -311,9 +312,17 @@ export class RunContextBase<
    */
   cleanupTemporaryDir() {
     this.restore();
-    if (this.temporaryDir && existsSync(this.temporaryDir)) {
-      rmSync(this.temporaryDir, { recursive: true });
-    }
+    removeDirectory(this.temporaryDir);
+  }
+
+  /**
+   * Restores the cwd, and cleans the test directory when it is a temporary one: a context held with `using` is cleaned
+   * up at the end of its block.
+   * @example
+   * using context = helpers.create(Generator);
+   */
+  [Symbol.dispose](): void {
+    this.cleanup();
   }
 
   /**
@@ -325,8 +334,8 @@ export class RunContextBase<
       throw new Error('Cleanup test dir called with false tmpdir option.');
     }
 
-    if (this.targetDirectory && existsSync(this.targetDirectory)) {
-      rmSync(this.targetDirectory, { recursive: true });
+    if (this.targetDirectory) {
+      removeDirectory(this.targetDirectory);
     }
   }
 

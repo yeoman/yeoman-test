@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import process from 'node:process';
@@ -19,6 +19,7 @@ import type { IsAny } from 'type-fest';
 import type { DefaultEnvironmentApi, DefaultGeneratorApi } from '../types/type-helpers.js';
 import { type DummyPromptOptions, type MockTracker, TestAdapter, type TestAdapterOptions } from './adapter.ts';
 import RunContext, { BasicRunContext, type RunContextSettings } from './run-context.ts';
+import { removeDirectory } from './remove-directory.ts';
 import testContext from './test-context.ts';
 import { createEnv as createEnvironment } from './default-environment.js';
 
@@ -102,10 +103,7 @@ export class YeomanTest {
     process.chdir('/');
 
     try {
-      if (existsSync(dir)) {
-        rmSync(dir, { recursive: true });
-      }
-
+      removeDirectory(dir);
       mkdirSync(dir, { recursive: true });
       process.chdir(dir);
     } catch (error) {
