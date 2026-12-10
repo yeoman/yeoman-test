@@ -235,7 +235,8 @@ export class YeomanTest {
     } & InstantiateOptions<GeneratorType> = {},
   ): Promise<GeneratorType> {
     const { dependencies = [], localConfigOnly = true, ...instantiateOptions } = options;
-    const environment = await this.createEnv({ sharedOptions: { localConfigOnly } });
+    // A test adapter, the default one would prompt on and write to the terminal.
+    const environment = await this.createEnv({ adapter: this.createTestAdapter(), sharedOptions: { localConfigOnly } });
     for (const dependency of dependencies) {
       if (typeof dependency === 'string') {
         environment.register(dependency);
