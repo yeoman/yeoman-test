@@ -113,10 +113,12 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
     settings?: RunContextSettings,
     environmentOptions?: BaseEnvironmentOptions,
   ) {
+    // The namespace and the path describe the generator of this result, not the one created.
+    const { namespace: _namespace, resolved: _resolved, ...reusedSettings } = this.options.settings ?? {};
     return this.options.helpers.create(
       GeneratorOrNamespace,
       {
-        ...this.options.settings,
+        ...reusedSettings,
         cwd: this.cwd,
         oldCwd: this.oldCwd,
         memFs: this.memFs,
