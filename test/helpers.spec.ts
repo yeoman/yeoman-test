@@ -68,6 +68,14 @@ describe('yeoman-test', () => {
       // @ts-expect-error - options are passed to the generator
       assert.equal(generator.options.ui, 'tdd');
     });
+
+    it('creates the generator with a test adapter', async () => {
+      const generator = await helpers.createGenerator('unicorn:app', {
+        dependencies: [[StubGenerator, { namespace: 'unicorn:app' }]],
+      });
+
+      assert.ok(generator.env.adapter instanceof TestAdapter);
+    });
   });
 
   describe('.mockPrompt()', () => {
