@@ -189,6 +189,20 @@ describe('yeoman-test', () => {
         const testHelpers = createHelpers({ factory: () => new Foo() });
         expect(testHelpers instanceof Foo).toBe(true);
       });
+
+      it('calls createEnv of a custom factory on its helpers', async () => {
+        const createEnvironmentThis: unknown[] = [];
+        class Foo extends YeomanTest {
+          async createEnv(options: any) {
+            createEnvironmentThis.push(this);
+            return super.createEnv(options);
+          }
+        }
+        const testHelpers = createHelpers({ factory: () => new Foo() });
+        await testHelpers.createTestEnv();
+        expect(createEnvironmentThis).toHaveLength(1);
+        expect(createEnvironmentThis[0]).toBe(testHelpers);
+      });
     });
 
     describe('.runDefault()', () => {
