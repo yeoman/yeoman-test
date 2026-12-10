@@ -7,10 +7,10 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import { mock } from 'node:test';
 import { promisify as promisify_ } from 'node:util';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'expect-node';
 import Generator from 'yeoman-generator';
-import { RunContextBase as RunContext } from '../src/run-context.js';
-import helpers from '../src/import.js';
+import { RunContextBase as RunContext } from '../src/run-context.ts';
+import helpers from '../src/import.ts';
 import type { GetGeneratorConstructor } from '@yeoman/types';
 import type { DefaultGeneratorApi } from '../types/type-helpers.js';
 
@@ -254,8 +254,20 @@ describe('RunContext', () => {
   });
 
   describe('error handling', () => {
+    // node:test fails the running test on an unhandled rejection, even one the test listens to: its listeners are
+    // detached during the tests, and given back after them.
+    let runnerListeners: NodeJS.UnhandledRejectionListener[];
+
+    beforeEach(() => {
+      runnerListeners = process.listeners('unhandledRejection');
+      process.removeAllListeners('unhandledRejection');
+    });
+
     afterEach(() => {
       process.removeAllListeners('unhandledRejection');
+      for (const listener of runnerListeners) {
+        process.on('unhandledRejection', listener);
+      }
     });
 
     it(

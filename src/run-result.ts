@@ -7,9 +7,9 @@ import type { Store } from 'mem-fs';
 import { type MemFsEditor, type MemFsEditorFile, create as createMemFsEditor } from 'mem-fs-editor';
 import type { BaseEnvironmentOptions, BaseGenerator, GetGeneratorConstructor } from '@yeoman/types';
 import type { DefaultEnvironmentApi } from '../types/type-helpers.js';
-import type { RunContextSettings } from './run-context.js';
-import type { YeomanTest } from './helpers.js';
-import type { AskedQuestions } from './adapter.js';
+import type { RunContextSettings } from './run-context.ts';
+import type { YeomanTest } from './helpers.ts';
+import type { AskedQuestions } from './adapter.ts';
 import type { ValueOf } from 'type-fest';
 
 type MemFsEditorDumpFile = ValueOf<ReturnType<MemFsEditor['dump']>>;

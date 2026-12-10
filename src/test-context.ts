@@ -1,8 +1,8 @@
 import process from 'node:process';
 import type { BaseGenerator } from '@yeoman/types';
 import { onExit } from 'signal-exit';
-import type RunContext from './run-context.js';
-import type RunResult from './run-result.js';
+import type RunContext from './run-context.ts';
+import type RunResult from './run-result.ts';
 
 class TestContext {
   beforeCwd?: string;

@@ -2,8 +2,8 @@ import path, { dirname } from 'node:path';
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { create as createMemFs } from 'mem-fs';
-import { describe, it } from 'vitest';
-import RunResult from '../src/run-result.js';
+import { describe, it } from 'expect-node';
+import RunResult from '../src/run-result.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 

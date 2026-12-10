@@ -17,9 +17,9 @@ import type {
 } from '@yeoman/types';
 import type { IsAny } from 'type-fest';
 import type { DefaultEnvironmentApi, DefaultGeneratorApi } from '../types/type-helpers.js';
-import { type DummyPromptOptions, type MockTracker, TestAdapter, type TestAdapterOptions } from './adapter.js';
-import RunContext, { BasicRunContext, type RunContextSettings } from './run-context.js';
-import testContext from './test-context.js';
+import { type DummyPromptOptions, type MockTracker, TestAdapter, type TestAdapterOptions } from './adapter.ts';
+import RunContext, { BasicRunContext, type RunContextSettings } from './run-context.ts';
+import testContext from './test-context.ts';
 import { createEnv as createEnvironment } from './default-environment.js';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment

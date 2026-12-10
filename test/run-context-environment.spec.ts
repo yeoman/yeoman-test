@@ -5,10 +5,10 @@ import process from 'node:process';
 import { createRequire } from 'node:module';
 import { mock } from 'node:test';
 import type { GetGeneratorConstructor, LookupOptions } from '@yeoman/types';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from 'vitest';
-import helpers from '../src/import.js';
-import RunContext from '../src/run-context.js';
-import RunResult from '../src/run-result.js';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from 'expect-node';
+import helpers from '../src/import.ts';
+import RunContext from '../src/run-context.ts';
+import RunResult from '../src/run-result.ts';
 import SimpleApp from './fixtures/generator-simple/app/index.js';
 import type { DefaultGeneratorApi } from '../types/type-helpers.js';
 
