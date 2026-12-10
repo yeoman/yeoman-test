@@ -314,9 +314,8 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
       this.assertFile(file);
       const body = this._readFile(file);
 
-      let match = false;
       // `search` ignores the lastIndex of a global regex, `test` starts from it.
-      match = typeof regex === 'string' ? body.includes(regex) : body.search(regex) !== -1;
+      const match = typeof regex === 'string' ? body.includes(regex) : body.search(regex) !== -1;
 
       assert.ok(match, `${file} did not match '${regex}'. Contained:\n\n${body}`);
     }
