@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import process from 'node:process';
 import { mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, cloneDeepWith, isPlainObject } from 'lodash-es';
 import type {
   BaseEnvironment,
   BaseEnvironmentOptions,
@@ -282,7 +282,10 @@ export class YeomanTest {
     environmentContructor: CreateEnv = async options => this.createEnv(options),
     options: EnvironmentOptions = { localConfigOnly: true },
   ): Promise<DefaultEnvironmentApi> {
-    let environmentOptions = cloneDeep(this.environmentOptions ?? {});
+    // Copy the data and keep the instances: a store or an adapter does not survive a deep copy.
+    let environmentOptions = cloneDeepWith(this.environmentOptions ?? {}, value =>
+      isPlainObject(value) || Array.isArray(value) ? undefined : value,
+    );
     if (typeof options === 'boolean') {
       environmentOptions = {
         newErrorHandler: true,

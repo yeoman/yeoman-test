@@ -620,6 +620,23 @@ describe('yeoman-test', () => {
       assert.equal(await helpers.createTestEnv(), createEnvironmentReturn);
       assert.equal((mockedCreateEnvironment.mock.calls[0].arguments[0] as any).sharedOptions.localConfigOnly, true);
     });
+    it('copies the data of the helpers environment options and keeps their instances', async () => {
+      class Store {
+        readonly #namespaces = ['foo:bar'];
+        getNamespaces() {
+          return this.#namespaces;
+        }
+      }
+      const store = new Store();
+      const nested = { foo: 'bar' };
+      const testHelpers = createHelpers({ environmentOptions: { store, nested } as any });
+      const environmentOptions: any = await testHelpers.createTestEnv(async options => options as any);
+
+      expect(environmentOptions.nested).toEqual(nested);
+      expect(environmentOptions.nested).not.toBe(nested);
+      expect(environmentOptions.store).toBe(store);
+      expect(environmentOptions.store.getNamespaces()).toEqual(['foo:bar']);
+    });
   });
   describe('.prepareTemporaryFolder', () => {
     it('should create a temporaryFolder', async () => {
