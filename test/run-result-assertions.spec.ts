@@ -87,6 +87,12 @@ describe('run-result-assertions', () => {
           assert.throws(() => yoAssert.assertFileContent('testFile', 'Roses are blue'));
         });
 
+        it('accept a file and a global regex more than once', () => {
+          const regex = /Roses are red/g;
+          assert.doesNotThrow(() => yoAssert.assertFileContent('testFile', regex));
+          assert.doesNotThrow(() => yoAssert.assertFileContent('testFile', regex));
+        });
+
         it("accept an array of file/regex pairs when each file's content matches the corresponding regex", () => {
           const argument: [string, RegExp][] = [
             ['testFile', /Roses are red/],
@@ -145,6 +151,12 @@ describe('run-result-assertions', () => {
 
         it('reject a file and string when the file content contain the string', () => {
           assert.throws(() => yoAssert.assertNoFileContent('testFile', 'Roses are red'));
+        });
+
+        it('reject a file and a global regex matching the content, whatever its lastIndex', () => {
+          const regex = /Roses are red/g;
+          regex.lastIndex = 5;
+          assert.throws(() => yoAssert.assertNoFileContent('testFile', regex));
         });
 
         it("accept an array of file/regex pairs when each file's content does not match its corresponding regex", () => {
