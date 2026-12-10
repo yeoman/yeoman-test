@@ -77,12 +77,6 @@
     "yeoman-generator": ">=7.0.0"
   },
   "peerDependenciesMeta": {
-    "@yeoman/adapter": {
-      "optional": true
-    },
-    "mem-fs": {
-      "optional": true
-    },
     "yeoman-environment": {
       "optional": true
     },
