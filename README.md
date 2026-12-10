@@ -85,6 +85,19 @@ describe('my-gen', () => {
 });
 ```
 
+Cleanup at the end of a block, with `using`:
+
+```js
+import helpers from 'yeoman-test';
+
+it('generates the files', async () => {
+  using result = await helpers.run('my-gen');
+  result.assertFile('file.txt');
+}); // the cwd is restored, and the temporary test directory removed, a failed test included
+```
+
+The `using` syntax needs Node 24, or a compiler that transforms it, like TypeScript. On Node 22, call `result[Symbol.dispose]()` instead.
+
 Generic test folder:
 
 ```js
