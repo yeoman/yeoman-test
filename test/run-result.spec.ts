@@ -250,6 +250,26 @@ describe('run-result', () => {
       // @ts-expect-error - testing behavior using unknown options
       assert.equal(runContext.envOptions.overridedEnv, 'newOverridedEnv');
     });
+    it('does not forward the namespace and the path of the original generator', () => {
+      const runResult = new RunResult({
+        memFs,
+        cwd,
+        oldCwd,
+        envOptions: {},
+        settings: { ...originalSetting, namespace: 'original:app', resolved: '/original/app/index.js' },
+        helpers,
+      } as any);
+
+      const otherContext = runResult.create('other:app');
+      assert.equal(otherContext.settings.namespace, undefined);
+      assert.equal(otherContext.settings.resolved, undefined);
+      // @ts-expect-error - testing behavior using unknown options
+      assert.equal(otherContext.settings.originalOnly, 'originalOnly');
+
+      const namedContext = runResult.create('other:app', { namespace: 'named:app', resolved: '/named/app/index.js' });
+      assert.equal(namedContext.settings.namespace, 'named:app');
+      assert.equal(namedContext.settings.resolved, '/named/app/index.js');
+    });
   });
   describe('current runResult value', () => {
     describe('should proxy methods', () => {
