@@ -96,8 +96,6 @@ it('generates the files', async () => {
 }); // the cwd is restored, and the temporary test directory removed, a failed test included
 ```
 
-The `using` syntax needs Node 24, or a compiler that transforms it, like TypeScript. On Node 22, call `result[Symbol.dispose]()` instead.
-
 Generic test folder:
 
 ```js

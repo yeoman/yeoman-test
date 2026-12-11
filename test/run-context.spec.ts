@@ -184,11 +184,14 @@ describe('RunContext', () => {
     );
 
     it('restores the cwd and removes its temporary directory when disposed', async () => {
-      const context = new RunContext(Dummy);
-      await context.run();
-      const { targetDirectory } = context;
-      assert.equal(process.cwd(), targetDirectory);
-      context[Symbol.dispose]();
+      let targetDirectory: string | undefined;
+      {
+        using context = new RunContext(Dummy);
+        await context.run();
+        ({ targetDirectory } = context);
+        assert.equal(process.cwd(), targetDirectory);
+      }
+
       assert.equal(process.cwd(), __dirname);
       assert.ok(!fs.existsSync(targetDirectory!));
     });

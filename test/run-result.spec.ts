@@ -234,18 +234,25 @@ describe('run-result', () => {
       process.chdir(oldCwd);
     });
     it('restores the cwd and removes a temporary test directory', async () => {
-      const runResult = await helpers.run(helpers.createDummyGenerator());
-      assert.equal(process.cwd(), runResult.cwd);
-      runResult[Symbol.dispose]();
+      let cwd: string;
+      {
+        using runResult = await helpers.run(helpers.createDummyGenerator());
+        ({ cwd } = runResult);
+        assert.equal(process.cwd(), cwd);
+      }
+
       assert.equal(process.cwd(), oldCwd);
-      assert.ok(!fs.existsSync(runResult.cwd));
+      assert.ok(!fs.existsSync(cwd));
     });
     it('restores the cwd and keeps a test directory which is not temporary', async () => {
       const cwd = path.join(oldCwd, 'fixtures', 'dispose');
       fs.mkdirSync(cwd, { recursive: true });
       try {
-        const runResult = await helpers.run(helpers.createDummyGenerator(), { cwd });
-        runResult[Symbol.dispose]();
+        {
+          using _runResult = await helpers.run(helpers.createDummyGenerator(), { cwd });
+          assert.equal(process.cwd(), cwd);
+        }
+
         assert.equal(process.cwd(), oldCwd);
         assert.ok(fs.existsSync(cwd));
       } finally {
