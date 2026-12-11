@@ -219,6 +219,65 @@ describe('run-result', () => {
       runResult.cleanup();
       assert.ok(!fs.existsSync(runResult.cwd));
     });
+    it('does nothing for a cwd already removed', () => {
+      runResult.cleanup();
+      runResult.cleanup();
+      assert.ok(!fs.existsSync(runResult.cwd));
+    });
+  });
+  describe('#[Symbol.dispose]', () => {
+    const oldCwd = process.cwd();
+    beforeEach(() => {
+      process.chdir(oldCwd);
+    });
+    afterEach(() => {
+      process.chdir(oldCwd);
+    });
+    it('restores the cwd and removes a temporary test directory', async () => {
+      let cwd: string;
+      {
+        using runResult = await helpers.run(helpers.createDummyGenerator());
+        ({ cwd } = runResult);
+        assert.equal(process.cwd(), cwd);
+      }
+
+      assert.equal(process.cwd(), oldCwd);
+      assert.ok(!fs.existsSync(cwd));
+    });
+    it('keeps the files of the result, in memory, once disposed', async () => {
+      let disposed: RunResult;
+      {
+        using runResult = await helpers.run(
+          helpers.createDummyGenerator(undefined, {
+            writing(this: any) {
+              this.fs.write(this.destinationPath('file.txt'), 'content');
+            },
+          }),
+        );
+        disposed = runResult;
+      }
+
+      assert.ok(!fs.existsSync(disposed.cwd));
+      disposed.assertFile('file.txt');
+      disposed.assertFileContent('file.txt', 'content');
+      assert.deepEqual(Object.keys(disposed.getSnapshot()), ['file.txt']);
+    });
+    it('restores the cwd and keeps a test directory which is not temporary', async () => {
+      const cwd = path.join(oldCwd, 'fixtures', 'dispose');
+      fs.mkdirSync(cwd, { recursive: true });
+      try {
+        {
+          using _runResult = await helpers.run(helpers.createDummyGenerator(), { cwd });
+          assert.equal(process.cwd(), cwd);
+        }
+
+        assert.equal(process.cwd(), oldCwd);
+        assert.ok(fs.existsSync(cwd));
+      } finally {
+        process.chdir(oldCwd);
+        fs.rmSync(cwd, { recursive: true, force: true });
+      }
+    });
   });
   describe('#create', () => {
     const newSettings = { newOnly: 'foo', overrided: 'newOverrided' } as any;

@@ -85,6 +85,29 @@ describe('my-gen', () => {
 });
 ```
 
+Cleanup at the end of a test, with `using` inside the `it`:
+
+```js
+import helpers from 'yeoman-test';
+
+it('generates the files', async () => {
+  using result = await helpers.run('my-gen');
+  result.assertFile('file.txt');
+}); // the cwd is restored, and the temporary test directory removed, a failed test included
+```
+
+`using` disposes at the end of the block it is declared in, so it belongs inside the `it`: in a `beforeAll` or a `beforeEach`, the test directory would be removed at the end of the hook, before the tests run. Only the directory on disk is removed, though: the result keeps its files in memory (mem-fs), so its assertions and its snapshot still work after the block. What needs the directory, like reading `result.cwd` or running a command in it, does not.
+
+A result shared by several tests is disposed in an `afterAll`:
+
+```js
+let result;
+beforeAll(async () => {
+  result = await helpers.run('my-gen');
+});
+afterAll(() => result[Symbol.dispose]());
+```
+
 Generic test folder:
 
 ```js
