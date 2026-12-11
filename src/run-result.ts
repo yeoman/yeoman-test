@@ -226,7 +226,8 @@ export default class RunResult<GeneratorType extends BaseGenerator = BaseGenerat
 
   /**
    * Reverts to old cwd, and deletes the test directory when it is a temporary one: a result held with `using` is cleaned
-   * up at the end of its block.
+   * up at the end of its block. Only the directory on disk is deleted: the files of the result stay in memory (mem-fs),
+   * so it can still be asserted after the block.
    * @example
    * using result = await helpers.run(Generator);
    */

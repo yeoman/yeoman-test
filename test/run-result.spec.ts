@@ -244,6 +244,24 @@ describe('run-result', () => {
       assert.equal(process.cwd(), oldCwd);
       assert.ok(!fs.existsSync(cwd));
     });
+    it('keeps the files of the result, in memory, once disposed', async () => {
+      let disposed: RunResult;
+      {
+        using runResult = await helpers.run(
+          helpers.createDummyGenerator(undefined, {
+            writing(this: any) {
+              this.fs.write(this.destinationPath('file.txt'), 'content');
+            },
+          }),
+        );
+        disposed = runResult;
+      }
+
+      assert.ok(!fs.existsSync(disposed.cwd));
+      disposed.assertFile('file.txt');
+      disposed.assertFileContent('file.txt', 'content');
+      assert.deepEqual(Object.keys(disposed.getSnapshot()), ['file.txt']);
+    });
     it('restores the cwd and keeps a test directory which is not temporary', async () => {
       const cwd = path.join(oldCwd, 'fixtures', 'dispose');
       fs.mkdirSync(cwd, { recursive: true });
